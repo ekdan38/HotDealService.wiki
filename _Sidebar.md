@@ -1,4 +1,4 @@
-### 성능 최적화 및 성능 테스트 비교
+### 성능 개선 및 성능 테스트 비교
 * [Wiki Home](https://github.com/ekdan38/HotDealService/wiki)
 * 핫딜
   * [핫딜 페이징 조회](https://github.com/ekdan38/HotDealService/wiki/%ED%95%AB%EB%94%9C-%ED%8E%98%EC%9D%B4%EC%A7%95-%EC%A1%B0%ED%9A%8C)
