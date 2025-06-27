@@ -4,11 +4,11 @@
   * [핫딜 페이징 조회](https://github.com/ekdan38/HotDealService/wiki/%ED%95%AB%EB%94%9C-%ED%8E%98%EC%9D%B4%EC%A7%95-%EC%A1%B0%ED%9A%8C)
   * [핫딜 단건 조회](https://github.com/ekdan38/HotDealService/wiki/%ED%99%8D%EC%A0%95%ED%99%94)
 * 상품
+  * [상품 페이징 조회](https://github.com/ekdan38/HotDealService/wiki/%ED%99%8D%EC%A0%95%ED%99%94)
 * 장바구니
 * 주문
 * 결제
 
-* [성능 개선 1](https://github.com/ekdan38/HotDealService/wiki/%ED%99%8D%EC%A0%95%ED%99%94)
 * [성능 개선 1](https://github.com/ekdan38/HotDealService/wiki/%ED%99%8D%EC%A0%95%ED%99%94)
 * [성능 개선 1](https://github.com/ekdan38/HotDealService/wiki/%ED%99%8D%EC%A0%95%ED%99%94)
 * [성능 개선 1](https://github.com/ekdan38/HotDealService/wiki/%ED%99%8D%EC%A0%95%ED%99%94)
