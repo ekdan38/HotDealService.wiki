@@ -6,5 +6,5 @@
 3. [주요 기능 및 흐름](./Features-and-Flow)
 4. [성능 최적화 전략](./Performance-Optimization)
 5. [기술적 의사결정 및 트러블 슈팅](./Technical-Decisions)
-7. [⏳ 시퀀스 다이어그램](./Sequence-Diagram)
-8. [📜 산출물 & API 문서](./Deliverables)
+7. [시퀀스 다이어그램](./Sequence-Diagram)
+8. [산출물 & API 문서](./Deliverables)
