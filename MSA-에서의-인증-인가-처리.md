@@ -1,6 +1,7 @@
-**모놀로직 구조**에서는 SpringSecurity로 **인증 인가가 필요한 엔드포인트를 관리했음**
+**모놀로직 구조**에서는 SpringSecurity로 **인증 인가가 필요한 엔드포인트를 관리**
+
 ​
-하지만, **MSA로 전환하면서** 각 Service로 나눠지기 때문에 **각각의 서비스에서 SecutiryConfig를 가져야 하는지에 대한 의문**이 생김
+**MSA로 전환하면서** 각 Service로 나눠지기 때문에 **각각의 서비스에서 SecutiryConfig를 가져야 하는지에 대한 의문**
 ​
 **ApiGateway의 Filter 에서 JwtToken 에 대한 검증을 처리하고, 결과에 따라 Filter를 통해 각 서비스에 대한 인증 인가 처리 가능**
 ​
