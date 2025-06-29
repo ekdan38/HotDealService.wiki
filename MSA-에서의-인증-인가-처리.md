@@ -1,5 +1,3 @@
-# MSA 구조에서의 인증/인가 처리
-
 ## 1. 모놀리식에서의 인증/인가 처리
 - Spring Security의 FilterChain에서 `UsernamePasswordAuthenticationFilter` 를 통해 JWT 인증/인가 처리
 - 모든 요청은 하나의 `SecurityConfig`에서 관리
