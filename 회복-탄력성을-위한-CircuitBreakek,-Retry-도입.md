@@ -1,10 +1,15 @@
-MSA 구조에서 MS를 호출할때 서비스의 장애가 연쇄 장애로 확장 될 수 있음
+## **1. 회복 탄력성의 필요성**
+- MSA 구조에서는 서비스간 호출에서 특정 서비스의 장애가 **다른 서비스로 전파 될 위험이 존재**
+- ex) 주문 요청시 재고 점유를 처리하는 HotDealService가 응답하지 않으면 OrderService도 정삭 동작 불가
+- 따라서 아래와 같은 기능이 필요
+  -  장애 전파를 차단하고 빠르게 복구할 수 있는 구조 필요
+  - 재시도를 통해 일시적인 오류 해결
 
-Resilience4J의 CircuitBreaker, Retry 도입으로 회복 탄력성을 적용
+## **2. 해결 방법** 
+**Resilience4J의 CiurcuitBreaker, Retry 를 사용하여 회복 탄력성 적용**
 
-**CircuitBreaker란?**
-
-실패율에 따라 **회로 차단(OPEN) 시켜 장애 확산을 막을 수 있음**
+### **CircuitBreaker란?**
+호출 실패율이 일정 수준을 초과하면 회로 차단(OPEN) 시켜 **장애 전파 차단**
 
 **동작 흐름**
 
@@ -18,13 +23,12 @@ Resilience4J의 CircuitBreaker, Retry 도입으로 회복 탄력성을 적용
     -   성공 -> CLOSED
     -   실패 -> OPEN 유지
 
-**Retry란?**
-
+### **Retry란?**
 서비스간 호출에서 실패가 발생했을때 **정해진 횟수와 간격으로 다시 시도**
 
-**또한 FallbackMethod를 통해 커스텀 한 응답 가능**
+**CircuitBreaker, Retry 모두 FallbackMethod를 통해 커스텀 한 응답 가능**
 
-**주의점** 
+### **주의점** 
 
 기본 동작 순서는 CircuitBreaker -> Retry. 모든 Retry 시도마다 **CircuitBreaker 에 Fail로 기록**
 따라서 Retry -> CircuitBreaker 순서로 N번의 Retry 이후 **CircuitBreaker 에 1회 Fail로 기록 필요**
