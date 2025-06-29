@@ -1,50 +1,61 @@
-MS 간 통신 방식을 설계하면서 RestTemplate 과 FeignClient 중 어떤 방식이 적합할까?
+## **1. MS 간 통신 방식을 설계하면서 RestTemplate 과 FeignClient 중 어떤 방식이 적합할까?**
 
 -   **RestTemplate**
     -   Http 요청 작성
     -   직렬화, 역직렬화 고려
     -   유지 보수가 불편
--   **Feign**
+-   **FeignClient**
     -   선언형 인터페이스 기반
     -   응답 매핑 자동 처리
     -   가독성이 좋고 유지보수 용이
 
 **결론** : 선언형 인터페이스 기반이고 직관적인 **FeignClient 선택**
 
-동기 처리의 경우에는 FeignClient를 사용하면 되지만
+## **2. 동기, 비동기 처리**
+
+**동기 처리**
+- FeignClient를 사용하여 처리 가능
+- ex) OrderService -> HotdealService(재고 점유 요청)
+
+**비동기 처리**
+- 결제 결과에 따른 서비스 간 연쇄 통신을 **비동기 처리**
+- Kafka와 같은 메시지 큐 사용을 검토했으나, 다음가 같은 이유로 FeignClient 선택
+
+**Kafka 미도입 이유**
+- 인프라 추가 구성, 복잡도 증가
+- 현재 규모의 시스템에서 FeignClient를 이벤트 기반으로 처리하면 충분할 것이라 판단
 
 **주문 흐름 처리에서 비동기**로 처리할 수 있는 로직(결제 결과에 따른 서비스들간의 연쇄적 통신)에서 Kafka 도입을 고민했지만, 다음과 같은 이유로 **Feign 사용**
 
--   Kafka 미도입 이유
-    -   인프라 추가 구성, 복잡도 증가
-    -   현재 규모의 시스템에서 Kafka 적용이 적합한지 의문
+**최종 선택**
+Outbox 패턴 + FeignClient
+- 이벤트를 Outbox 테이블에 저장
+- 스케쥴러가 주기적으로 Outbox 조회 후 이벤트 발행 (status = IN_PROGRESS)
+- 각 이벤트는 중복된 작업 처리 방지 및 비동기 처리
+  - `@Transactional(propagation = Propagation.REQUIRES_NEW)`
+  - `@Async `
+  - `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`
+- 결과에 대한 응답, CircuitBreaker + Retry로 인한 실패 재시도 환경 구성 및 횟수 기록
 
-따라서 **Outbox 패턴 + FeignClient를 선택하여 MS간 비동기 호출 처리**
+## **3. 주문 처리 흐름 예시**
 
--   이벤트는 **Outbox 테이블에 먼저 기록 (트랜잭션 보장)**
--   **스케쥴러가** Outbox를 조회하여 **이벤트 발행**
--   각 이벤트는 **비동기적으로 처리**
--   FeignDecoder, CircuitBreaker, Retry에 대한 응답 기반으로 **재시도 환경 구축**(스케쥴러가 Status 기반으로 작동)
+**[주문 생성]**
 
-**주문 처리 흐름 예시**
+1. OrderService -> HotDealService (재고 점유 요청, 동기)
 
-\[주문 생성\]
+2. OrderService -> PaymentService (결제 생성 요청, Outbox 기반 비동기)
 
-1.  OrderService -> HotDealService(재고 점유 요청)<동기 처리>
-2.  OrderService -> PaymentService(결제 생성 요청)<Outbox 기반 비동기 처리>
+**[결제 처리]**
 
-\[결제 처리\]
+1. PaymentService -> OrderService (결제 결과 반영, Outbox 기반 비동기)
 
-1.  PaymentService -> OrderService(결제 결과 담은 주문 최종 반영 요청)<Outbox 기반 비동기 처리>
-2.  OrderService -> HotDealService(결제 결과에 따른 재고 반영 요청)<Outbox 기반 비동기 처리>
-3.  OrderService -> UserService(장바구니 정리 요청)<Outbox 기반 비동기 처리>
+2. OrderService -> HotDealService (재고 확정 처리, Outbox 기반 비동기)
 
-**OrderService에서 결제 처리 결과에 따라 처리되는 코드 예시**
+3. OrderService -> UserService (장바구니 정리, Outbox 기반 비동기)
 
-**\[Order 처리 및 outbox 생성\]**
-
+## **4. Outbox 비동기 처리 코드 예시**
 <details>
-<summary><b>[Order 처리 및 outbox 생성]</b></summary>
+<summary><b>1. Order 처리 및 Outbox 생성</b></summary>
 
 ```
     @Transactional
@@ -75,9 +86,8 @@ MS 간 통신 방식을 설계하면서 RestTemplate 과 FeignClient 중 어떤 
 
 </details>
 
-
 <details>
-<summary><b>[재고 반영 Outbox 스케쥴러]</b></summary>
+<summary><b>2. 재고 반영 Outbox 스케쥴러</b></summary>
 
 ```
 @Component
@@ -118,7 +128,7 @@ public class StockConfirmScheduler {
 </details>
 
 <details>
-<summary><b>[재고 반영 이벤트]</b></summary>
+<summary><b>3. 재고 반영 이벤트 처리</b></summary>
 
 ```
 @Component
