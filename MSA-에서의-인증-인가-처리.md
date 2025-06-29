@@ -1,10 +1,28 @@
-**모놀로직 구조**에서는 SpringSecurity로 **인증 인가가 필요한 엔드포인트를 관리**
+# MSA 구조에서의 인증/인가 처리
 
-​
-**MSA로 전환하면서** 각 Service로 나눠지기 때문에 **각각의 서비스에서 SecutiryConfig를 가져야 하는지에 대한 의문**
-​
-**ApiGateway의 Filter 에서 JwtToken 에 대한 검증을 처리하고, 결과에 따라 Filter를 통해 각 서비스에 대한 인증 인가 처리 가능**
-​
+## 1. 모놀리식에서의 인증/인가 처리
+- Spring Security의 FilterChain에서 `UsernamePasswordAuthenticationFilter` 를 통해 JWT 인증/인가 처리
+- 모든 요청은 하나의 `SecurityConfig`에서 관리
+- 인증 성공 시 `SecurityContext`에 사용자 정보 저장
+
+***
+
+## 2. MSA 구조에서의 인증/인가
+- MSA 구조로 변경되면 각 서비스는 독립적으로 동작
+- 사용자 요청은 Gateway를 통해 각 서비스로 라우팅됨
+- 기존 모놀리식 방식의 인증/인가 방식만으로는 대체 불가
+
+***
+
+## 3. 해결 방법
+
+###  Gateway에서 인증/인가 처리
+- **인증**: JWT Token 유효성 검증
+- **인가**: 토큰의 `role` 값과 `requiredRole` 비교하여 접근 제어
+- **전달 방식**: 인증된 사용자 정보는 다음과 같은 헤더에 담아 각 서비스로 전달  
+  - `X-User-Id`
+  - `X-User-Role`
+
 <details>
 <summary><b>JwtFilter 코드</b></summary>
 
@@ -160,7 +178,7 @@ public class JwtFilter extends AbstractGatewayFilterFactory<JwtFilter.Config> {
 ```
 
 </details>
-​
+
 <details>
 <summary><b>yml(예시)</b></summary>
 
@@ -189,6 +207,5 @@ spring:
                 args:
                   requiredRole: "USER"
 ```
-
 </details>
-​​
+​
