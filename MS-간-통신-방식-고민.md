@@ -10,6 +10,7 @@
     -   가독성이 좋고 유지보수 용이
 
 **결론** : 선언형 인터페이스 기반이고 직관적인 **FeignClient 선택**
+***
 
 ## **2. 동기, 비동기 처리**
 
@@ -37,6 +38,8 @@ Outbox 패턴 + FeignClient
   - `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`
 - 결과에 대한 응답, CircuitBreaker + Retry로 인한 실패 재시도 환경 구성 및 횟수 기록
 
+***
+
 ## **3. 주문 처리 흐름 예시**
 
 **[주문 생성]**
@@ -52,6 +55,8 @@ Outbox 패턴 + FeignClient
 2. OrderService -> HotDealService (재고 확정 처리, Outbox 기반 비동기)
 
 3. OrderService -> UserService (장바구니 정리, Outbox 기반 비동기)
+
+***
 
 ## **4. Outbox 비동기 처리 코드 예시**
 <details>
