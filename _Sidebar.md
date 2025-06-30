@@ -10,18 +10,8 @@
 
 ### [성능 개선 및 성능 테스트 사례](<https://github.com/ekdan38/HotDealService/wiki/%EC%84%B1%EB%8A%A5-%EA%B0%9C%EC%84%A0-%EC%82%AC%EB%A1%80-%EB%AA%A9%EB%A1%9D>)
 
-  * [핫딜 목록 조회](https://github.com/ekdan38/HotDealService/wiki/MSA-%EC%97%90%EC%84%9C%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80-%EC%B2%98%EB%A6%AC)
-
-  * [핫딜 단건 조회](https://github.com/ekdan38/HotDealService/wiki/MSA-%EC%97%90%EC%84%9C%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80-%EC%B2%98%EB%A6%AC)
-
-  * [상품 목록 조회](https://github.com/ekdan38/HotDealService/wiki/MSA-%EC%97%90%EC%84%9C%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80-%EC%B2%98%EB%A6%AC)
-
-  * [상품 단건 조회](https://github.com/ekdan38/HotDealService/wiki/MSA-%EC%97%90%EC%84%9C%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80-%EC%B2%98%EB%A6%AC)
-
-  * [주문](https://github.com/ekdan38/HotDealService/wiki/MSA-%EC%97%90%EC%84%9C%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80-%EC%B2%98%EB%A6%AC)
-
-<ul>
-
-</ul>
-
-
+  * [핫딜 목록 조회](https://github.com/ekdan38/HotDealService/wiki/%ED%95%AB%EB%94%9C-%ED%8E%98%EC%9D%B4%EC%A7%95-%EC%A1%B0%ED%9A%8C)
+  * [핫딜 단건 조회](https://github.com/ekdan38/HotDealService/wiki/%ED%95%AB%EB%94%9C-%EB%8B%A8%EA%B1%B4-%EC%A1%B0%ED%9A%8C)
+  * [상품 목록 조회](https://github.com/ekdan38/HotDealService/wiki/%EC%83%81%ED%92%88-%ED%8E%98%EC%9D%B4%EC%A7%95-%EC%A1%B0%ED%9A%8C)
+  * [상품 단건 조회](https://github.com/ekdan38/HotDealService/wiki/%EC%83%81%ED%92%88-%EB%8B%A8%EA%B1%B4-%EC%A1%B0%ED%9A%8C)
+  * [주문](https://github.com/ekdan38/HotDealService/wiki/%EC%A3%BC%EB%AC%B8)
