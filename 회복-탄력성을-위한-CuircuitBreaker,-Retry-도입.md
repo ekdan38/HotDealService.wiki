@@ -34,89 +34,47 @@
 따라서 Retry -> CircuitBreaker 순서로 N번의 Retry 이후 **CircuitBreaker 에 1회 Fail로 기록 필요**
 
 <details>
-<summary><b>[Resilience4J 설정]</b></summary>
+<summary><b>[Resilience4J 설정.yml]</b></summary>
 
 ```
-@Configuration
-@Slf4j
-public class Resilience4JConfig {
-    private static final int PRIORITY_1 = -3; // Retry의 우선순위
-    private static final int PRIORITY_2 = -4; // CircuitBreaker의 우선순위
+resilience4j:
+  circuitbreaker:
+    instances:
+      custom:
+        base-config: default
+    circuit-breaker-aspect-order: 1
 
-    private final CircuitBreakerConfigurationProperties circuitBreakerConfigurationProperties;
-    private final RetryConfigurationProperties retryConfigurationProperties;
+    configs:
+      default:
+        failure-rate-threshold: 70
+        wait-duration-in-open-state:
+          seconds: 5
+        sliding-window-type: count_based
+        sliding-window-size: 10
+        minimum-number-of-calls: 50
+        permitted-number-of-calls-in-half-open-state: 5
+        slow-call-duration-threshold:
+          seconds: 3
+        slow-call-rate-threshold: 70
+        ignore-exceptions:
+          - com.hong.common.exception.custom.OrderException
 
-    public Resilience4JConfig(CircuitBreakerConfigurationProperties circuitBreakerConfigurationProperties,
-                                   RetryConfigurationProperties retryConfigurationProperties) {
-        this.circuitBreakerConfigurationProperties = circuitBreakerConfigurationProperties;
-        this.retryConfigurationProperties = retryConfigurationProperties;
-    }
-    @PostConstruct
-    public void setOrder() {
-        circuitBreakerConfigurationProperties.setCircuitBreakerAspectOrder(PRIORITY_2);
-        retryConfigurationProperties.setRetryAspectOrder(PRIORITY_1);
-    }
+  retry:
+    instances:
+      custom:
+        base-config: default
+    retry-aspect-order: 2
 
-    @Bean
-    public CircuitBreakerRegistry circuitBreakerRegistry(){
-        CircuitBreakerConfig circuitBreakerConfig = CircuitBreakerConfig.custom()
-                //  50% 실패 시 OPEN
-                .failureRateThreshold(50)
-                // OPEN 상태에서 5초 후 HALF_OPEN 으로 전환
-                .waitDurationInOpenState(Duration.ofSeconds(5))
-                // 카운트 기반의 슬라이딩 윈도우, 20회 호출 기록으로 실패율 계산
-                .slidingWindowType(CircuitBreakerConfig.SlidingWindowType.COUNT_BASED)
-                .slidingWindowSize(20)
-                // 최소 20건의 호출이 쌓여야 실패율 계산
-                .minimumNumberOfCalls(20)
-                // HALF_OPEN 상태에서 3건 연속 성공이면 CLOSED 로 전환
-                .permittedNumberOfCallsInHalfOpenState(3)
-                // 3초 이상 걸린 호출을 느린 호출 로 간주
-                .slowCallDurationThreshold(Duration.ofSeconds(3))
-                // 느린 호출이 70% 이상이면 실패로 간주
-                .slowCallRateThreshold(70)
-                // 제외할 예외(errorDecoder 처리)
-                .ignoreExceptions(PaymentException.class)
-                .build();
-        CircuitBreakerRegistry registry = CircuitBreakerRegistry.of(circuitBreakerConfig);
-        registry.circuitBreaker("default", circuitBreakerConfig);
-        return registry;
-    }
-
-    @Bean
-    public RetryRegistry retryRegistry() {
-        // Retry 설정
-        RetryConfig retryConfig = RetryConfig.custom()
-                .maxAttempts(3) // 최대 3번 재시도
-                .waitDuration(Duration.ofMillis(500)) // 각 재시도 간격
-                .retryExceptions(IOException.class, TimeoutException.class, FeignException.class)
-                // 재시도 대상 예외
-                .ignoreExceptions(PaymentException.class)
-                .build();
-
-        // RetryRegistry 생성
-        RetryRegistry retryRegistry = RetryRegistry.of(retryConfig);
-
-        // 이벤트 리스너 등록 (Retry 인스턴스마다 이벤트 발생 시 호출)
-        retryRegistry.retry("default").getEventPublisher()
-                .onRetry(event -> log.warn("[Retry] 재시도 발생: {}, Attempt: {}, Last Throwable: {}",
-                        event.getName(),
-                        event.getNumberOfRetryAttempts(),
-                        event.getLastThrowable() != null ? event.getLastThrowable().getMessage() : "N/A"))
-                .onSuccess(event -> log.info("[Retry] 성공: {}, Attempt: {}",
-                        event.getName(),
-                        event.getNumberOfRetryAttempts()))
-                .onError(event -> log.error("[Retry] 실패: {}, Error: {}",
-                        event.getName(),
-                        event.getLastThrowable() != null ? event.getLastThrowable().getMessage() : "N/A"))
-                .onIgnoredError(event -> log.info("[Retry] 무시된 오류: {}, Error: {}",
-                        event.getName(),
-                        event.getLastThrowable() != null ? event.getLastThrowable().getMessage() : "N/A"));
-        retryRegistry.retry("default", retryConfig);
-        return retryRegistry;
-    }
-
-}
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 500ms
+        retry-exceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+          - feign.FeignException
+        ignore-exceptions:
+          - com.hong.common.exception.custom.OrderException
 ```
 
 </details>
@@ -125,8 +83,8 @@ public class Resilience4JConfig {
 <summary><b>[CircuitBreaker, Retry, Fallback 적용]</b></summary>
 
 ```
-    @CircuitBreaker(name = "default", fallbackMethod = "fallBackForCircuitBreakerReserveStock")
-    @Retry(name = "default", fallbackMethod = "fallbackForRetryReserveStock")
+    @Retry(name = "custom", fallbackMethod = "fallbackForRetryReserveStock")
+    @CircuitBreaker(name = "custom", fallbackMethod = "fallBackForCircuitBreakerReserveStock")
     public ProductReservationResponseDto reserveStock(ProductReservationRequestDto requestDto) {
         return hotDealServiceClient.reserveStock(requestDto);
     }
@@ -134,14 +92,30 @@ public class Resilience4JConfig {
     // stock Reserve CircuitBreaker Fallback
     private ProductReservationResponseDto fallBackForCircuitBreakerReserveStock(ProductReservationRequestDto requestDto, Throwable throwable) {
         log.error("[CircuitBreaker Fallback] hotDeal-service 호출 실패. orderId={}, error={}", requestDto.getOrderId(), throwable.getMessage());
+        if(throwable instanceof OrderException) throw (OrderException) throwable;
         return new ProductReservationResponseDto(true);
     }
 
     // stock Reserve Retry Fallback
     private ProductReservationResponseDto fallbackForRetryReserveStock(ProductReservationRequestDto requestDto, Throwable throwable) {
         log.error("[RETRY Fallback] hotDeal-service 호출 최종 재시도 실패. orderId={}, error={}", requestDto.getOrderId(), throwable.getMessage());
-        return new ProductReservationResponseDto(true);
+        throw new OrderException(ErrorCode.ORDER_HOTDEAL_SERVICE_FAILED, throwable.getMessage());
     }
 ```
 
 </details>
+
+***
+## **3. 적용 사례**
+
+상품 주문시, OrderService -> HotDealService로 FeignClient 요청으로 재고 점유 요청을 보낸다.
+비지니스 로직적인 예외가 생겼을때 해당 예외를 응답한다.
+ex) 재고 부족
+
+이러한 400번대 예외들은 호출한 서비스에서 해당 응답을 그대로 처리하도록 하길 원했다.
+따라서, 400번대 예외들은 FeignErrorDecoder 에서 OrderException을 터트리고, 위 설정에서 보다싶이 Retry, CircuitBreaker 에 제외 시켰다. 하지만 제외 시켜도 fallback 메서드는 무조건 타기에 Retry에서 O
+
+
+재고 점유 요청의 경우 재고가 부족하면 재고 부족 예외 응답을 한다.
+
+
