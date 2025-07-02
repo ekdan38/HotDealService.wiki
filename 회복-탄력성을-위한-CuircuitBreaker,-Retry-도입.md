@@ -361,7 +361,7 @@ Retry 시도 로그
 
 CircuitBreaker OPEN 전환 후 로그
 ![Image](https://github.com/user-attachments/assets/43a50431-9c77-4f99-aedd-45fe9e730844)
-- 10회 실패 이후, *11번째 요청 시 CircuitBreaker가 **OPEN 상태**가 되어 Retry는 실행되지 않고 **바로 Fallback으로 진입**
+- 10회 실패 이후, 11번째 요청 시 CircuitBreaker가 **OPEN 상태**가 되어 Retry는 실행되지 않고 **바로 Fallback으로 진입**
 
 ***
 ## **정리**
