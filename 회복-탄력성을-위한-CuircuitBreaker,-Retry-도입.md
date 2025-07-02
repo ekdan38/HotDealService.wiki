@@ -214,14 +214,18 @@ public class FeignErrorDecoder implements ErrorDecoder {
          * hotdealService
          */
         // 재고 점유 요청
-         if (methodKey.contains("HotDealServiceClient#reserveStock")){
+        if (methodKey.contains("HotDealServiceClient#reserveStock")){
             if (status == 503) {
                 log.error("HotDealServiceClient#reserveStock. 503 응답. StatusCode = {}, ErrorMessage = {}" ,status ,errorMessage);
                 return FeignException.errorStatus(methodKey, response);
             }
-            else if(status == 400 || status == 404){
-                log.error("HotDealServiceClient#reserveStock. {} 응답. ErrorMessage = {}" ,status ,errorMessage);
-                throw new OrderException(ErrorCode.ORDER_HOTDEAL_SERVICE_FAILED, errorMessage);
+            else if(status == 400){
+                log.error("HotDealServiceClient#reserveStock. 400 응답. ErrorMessage = {}" ,errorMessage);
+                throw new OrderException(ErrorCode.ORDER_RESERVE_STOCK_BAD_REQUEST, errorMessage);
+            }
+            else if(status == 404){
+                log.error("HotDealServiceClient#reserveStock. 404 응답. ErrorMessage = {}" ,errorMessage);
+                throw new OrderException(ErrorCode.ORDER_RESERVE_STOCK_NOT_FOUND, errorMessage);
             }
         }
 
