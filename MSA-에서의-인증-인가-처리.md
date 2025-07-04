@@ -24,7 +24,7 @@
 <details>
 <summary><b>JwtFilter 코드</b></summary>
 
-```
+```JAVA
 @Component
 @Slf4j(topic = "[JwtFilter]")
 public class JwtFilter extends AbstractGatewayFilterFactory<JwtFilter.Config> {
