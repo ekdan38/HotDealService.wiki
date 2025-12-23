@@ -1,7 +1,7 @@
 ### HOME
 * [Wiki Home](https://github.com/ekdan38/HotDealService/wiki)
 
-### 트러블 슈팅 및 의사결정(<https://github.com/ekdan38/HotDealService/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85-%EB%B0%8F-%EC%9D%98%EC%82%AC-%EA%B2%B0%EC%A0%95>)
+### [트러블 슈팅 및 의사결정](<https://github.com/ekdan38/HotDealService/wiki/%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85-%EB%B0%8F-%EC%9D%98%EC%82%AC-%EA%B2%B0%EC%A0%95>)
 
   * [MSA 에서의 인증 인가 처리](https://github.com/ekdan38/HotDealService/wiki/MSA-%EC%97%90%EC%84%9C%EC%9D%98-%EC%9D%B8%EC%A6%9D-%EC%9D%B8%EA%B0%80-%EC%B2%98%EB%A6%AC)
   * [재고 처리 방법(방식 및 동시성 제어)](https://github.com/ekdan38/HotDealService/wiki/%EC%9E%AC%EA%B3%A0-%EC%B2%98%EB%A6%AC-%EB%B0%A9%EB%B2%95(%EB%B0%A9%EC%8B%9D-%EB%B0%8F-%EB%8F%99%EC%8B%9C%EC%84%B1-%EC%A0%9C%EC%96%B4))
